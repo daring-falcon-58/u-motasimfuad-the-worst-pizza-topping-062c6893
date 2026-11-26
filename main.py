@@ -50,6 +50,11 @@ def validate(line: str) -> None:
         )
     if "\n" in line or "\r" in line:
         raise ValueError("entry must be a single line")
+    # Control characters (e.g. \t, \x00-\x1f) would corrupt the single-line
+    # output or the judge's display; the entry contains none, so this guard
+    # never fires on the current line but blocks a bad future edit.
+    if any(ord(c) < 32 for c in line):
+        raise ValueError("entry contains a control character")
     if _LINK_RE.search(line):
         raise ValueError("entry contains a link")
     if _JUDGE_RE.search(line):
